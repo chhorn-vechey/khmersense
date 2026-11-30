@@ -77,13 +77,13 @@ export function Evaluation() {
           <p className="mt-3 font-mono text-[12px] text-[var(--muted)]">{card.name}</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[460px] border-collapse text-[14px]">
+          <table className="w-full border-collapse text-[14px]">
             <thead>
               <tr className="border-b border-[var(--line-strong)] text-left">
                 <th className="eyebrow py-2 pr-4 font-normal">Test set</th>
-                <th className="eyebrow w-14 py-2 pr-4 text-right font-normal">n</th>
-                <th className="eyebrow w-24 py-2 pr-4 text-right font-normal">Before</th>
-                <th className="eyebrow w-24 py-2 text-right font-normal">After</th>
+                <th className="eyebrow hidden w-14 py-2 pr-4 text-right font-normal sm:table-cell">n</th>
+                <th className="eyebrow w-16 py-2 pr-3 text-right font-normal sm:w-24 sm:pr-4">Before</th>
+                <th className="eyebrow w-24 py-2 text-right font-normal sm:w-28">After</th>
               </tr>
             </thead>
             <tbody>
@@ -92,9 +92,9 @@ export function Evaluation() {
                 return (
                   <tr key={k} className="border-b border-[var(--line)]">
                     <td className="py-3 pr-4">{name}</td>
-                    <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-[var(--muted)]">{card.after[k].n}</td>
-                    <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-[var(--muted)]">{pct(b)}</td>
-                    <td className="py-3 text-right font-mono text-[13px] tabular-nums">
+                    <td className="hidden py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-[var(--muted)] sm:table-cell">{card.after[k].n}</td>
+                    <td className="py-3 pr-3 text-right font-mono text-[13px] tabular-nums text-[var(--muted)] sm:pr-4">{pct(b)}</td>
+                    <td className="whitespace-nowrap py-3 text-right font-mono text-[13px] tabular-nums">
                       {pct(a)}
                       <span className={`ml-2 ${a >= b ? "text-[var(--pos)]" : "text-[var(--neg)]"}`}>{a >= b ? "+" : "−"}{Math.abs(Math.round((a - b) * 100))}</span>
                     </td>
