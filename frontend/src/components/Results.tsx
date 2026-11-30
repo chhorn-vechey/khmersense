@@ -22,15 +22,21 @@ export function Results({ result, onReset }: { result: Result; onReset: () => vo
 
       <div className="grid md:grid-cols-2 md:gap-16">
         <Block title={hasLikes ? "Negative, most liked" : "Negative, most certain"} note="Reply to these first">
-          <List items={report.needs_attention} empty="No negative comments." />
+          <List items={report.needs_attention} empty="No negative comments the model is confident about." />
         </Block>
         <Block title={hasLikes ? "Positive, most liked" : "Positive, most certain"}>
-          <List items={report.top_positive} empty="No positive comments." />
+          <List items={report.top_positive} empty="No positive comments the model is confident about." />
         </Block>
+      </div>
+      <p className="-mt-6 mb-10 text-[13px] text-[var(--muted)]">
+        Highlights only include comments the model is at least {Math.round(report.thresholds.highlight * 100)}% sure about.
+        {report.low_confidence > 0 ? ` ${fmt.format(report.low_confidence)} comments are marked “unsure” below — check those by hand.` : ""}
+      </p>
+      <div>
       </div>
 
       <Block title="All comments">
-        <Table items={report.items} filename={fileName(result)} hasLikes={hasLikes} />
+        <Table items={report.items} filename={fileName(result)} hasLikes={hasLikes} low={report.thresholds.low} />
       </Block>
       <span className="sr-only">{source.type}</span>
     </section>
@@ -196,20 +202,21 @@ function List({ items, empty }: { items: Item[]; empty: string }) {
   );
 }
 
-function Table({ items, filename, hasLikes }: { items: Item[]; filename: string; hasLikes: boolean }) {
+function Table({ items, filename, hasLikes, low }: { items: Item[]; filename: string; hasLikes: boolean; low: number }) {
   const [filter, setFilter] = useState<Label | "all">("all");
   const [lang, setLang] = useState<Lang | "all">("all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"likes" | "confidence" | "original">(hasLikes ? "likes" : "original");
+  const [unsureOnly, setUnsureOnly] = useState(false);
   const [shown, setShown] = useState(25);
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const r = items.filter((i) => (filter === "all" || i.label === filter) && (lang === "all" || i.language === lang) && (!needle || i.text.toLowerCase().includes(needle)));
+    const r = items.filter((i) => (filter === "all" || i.label === filter) && (lang === "all" || i.language === lang) && (!needle || i.text.toLowerCase().includes(needle)) && (!unsureOnly || i.confidence < low));
     if (sort === "likes") r.sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0));
     if (sort === "confidence") r.sort((a, b) => b.confidence - a.confidence);
     return r;
-  }, [items, filter, lang, q, sort]);
+  }, [items, filter, lang, q, sort, unsureOnly, low]);
   const count = (l: Label | "all") => (l === "all" ? items.length : items.filter((i) => i.label === l).length);
 
   return (
@@ -236,6 +243,10 @@ function Table({ items, filename, hasLikes }: { items: Item[]; filename: string;
             <option value="confidence">Confidence</option>
             <option value="original">Original order</option>
           </select>
+          <label className="flex h-9 items-center gap-2 whitespace-nowrap text-[14px] text-[var(--ink-2)]">
+            <input type="checkbox" checked={unsureOnly} onChange={(e) => { setUnsureOnly(e.target.checked); setShown(25); }} className="size-4 accent-[var(--ink)]" />
+            Unsure only
+          </label>
           <button onClick={() => downloadCsv(rows, filename)} className="btn h-9 text-[14px]">Export CSV</button>
         </div>
       </div>
@@ -255,7 +266,10 @@ function Table({ items, filename, hasLikes }: { items: Item[]; filename: string;
             {rows.slice(0, shown).map((it) => (
               <tr key={it.id} className="border-b border-[var(--line)] align-top hover:bg-[var(--sunk)]">
                 <td lang={isKhmer(it.language) ? "km" : "en"} className="break-words py-3 pr-4 leading-relaxed">{it.text}</td>
-                <td className="py-3 pr-4"><SentimentTag label={it.label} /></td>
+                <td className="py-3 pr-4">
+                  <SentimentTag label={it.label} />
+                  {it.confidence < low ? <span className="mt-1 block text-[12px] italic text-[var(--muted)]">unsure</span> : null}
+                </td>
                 <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-[var(--ink-2)]">{Math.round(it.confidence * 100)}%</td>
                 <td className="py-3 pr-4 text-[13px] text-[var(--ink-2)]">{LANG_NAME[it.language]}</td>
                 {hasLikes ? <td className="py-3 text-right font-mono text-[13px] tabular-nums text-[var(--ink-2)]">{it.likes != null ? fmt.format(it.likes) : "—"}</td> : null}

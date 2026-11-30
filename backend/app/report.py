@@ -5,6 +5,11 @@ from collections import Counter, defaultdict
 
 from .sentiment import LABELS, clean, detect_language
 
+# Highlights ("needs attention", "what people love") only use comments the model is sure about.
+HIGHLIGHT_MIN_CONFIDENCE = 0.7
+# Below this, the UI marks a comment as "low confidence".
+LOW_CONFIDENCE = 0.6
+
 
 def analyse(comments: list[dict], analyzer, max_chars: int = 2000, on_progress=None, chunk: int = 100) -> dict:
     """Classify comments in chunks so callers can report progress (done, total)."""
@@ -45,9 +50,12 @@ def analyse(comments: list[dict], analyzer, max_chars: int = 2000, on_progress=N
     trend = [{"date": d, **{k: by_day[d].get(k, 0) for k in LABELS}} for d in sorted(by_day)]
 
     def top(label: str, n: int = 5):
-        pool = [it for it in items if it["label"] == label]
+        """Most-liked comments of a label, only where the model is confident (fewer false alarms)."""
+        pool = [it for it in items if it["label"] == label and it["confidence"] >= HIGHLIGHT_MIN_CONFIDENCE]
         pool.sort(key=lambda it: ((it["likes"] or 0), it["confidence"]), reverse=True)
         return pool[:n]
+
+    low_confidence = sum(1 for it in items if it["confidence"] < LOW_CONFIDENCE)
 
     score = round(((counts["positive"] - counts["negative"]) / total) * 100) if total else 0
     return {
@@ -59,5 +67,7 @@ def analyse(comments: list[dict], analyzer, max_chars: int = 2000, on_progress=N
         "trend": trend,
         "needs_attention": top("negative"),
         "top_positive": top("positive"),
+        "low_confidence": low_confidence,
+        "thresholds": {"highlight": HIGHLIGHT_MIN_CONFIDENCE, "low": LOW_CONFIDENCE},
         "items": items,
     }

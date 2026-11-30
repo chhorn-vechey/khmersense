@@ -118,7 +118,7 @@ class KeywordAnalyzer:
             p = sum(w in low for w in self.POS)
             n = sum(w in low for w in self.NEG)
             label = "positive" if p > n else "negative" if n > p else "neutral"
-            conf = 0.5 + min(abs(p - n), 3) * 0.15 if label != "neutral" else 0.6
+            conf = 0.6 + min(abs(p - n), 2) * 0.15 if label != "neutral" else 0.6
             rest = round((1 - conf) / 2, 4)
             scores = {k: (round(conf, 4) if k == label else rest) for k in LABELS}
             out.append(Prediction(label, round(conf, 4), scores))

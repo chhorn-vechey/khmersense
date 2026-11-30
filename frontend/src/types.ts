@@ -20,6 +20,8 @@ export interface Report {
   languages: Record<Lang, number>;
   trend: ({ date: string } & Record<Label, number>)[];
   needs_attention: Item[];
+  low_confidence: number;
+  thresholds: { highlight: number; low: number };
   top_positive: Item[];
   items: Item[];
 }

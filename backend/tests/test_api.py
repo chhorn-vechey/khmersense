@@ -136,3 +136,16 @@ def test_stream_reports_errors_as_messages():
     with client.stream("POST", "/api/youtube?stream=true", json={"url": "https://facebook.com/x"}) as r:
         msgs = [__import__("json").loads(line) for line in r.iter_lines() if line]
     assert msgs[-1] == {"type": "error", "status": 400, "detail": "That doesn't look like a YouTube link."}
+
+
+def test_highlights_skip_low_confidence():
+    from app.report import analyse
+    from app.sentiment import Prediction
+
+    class Fake:
+        def predict(self, texts):
+            return [Prediction("negative", 0.55, {}), Prediction("negative", 0.9, {})][: len(texts)]
+
+    rep = analyse([{"text": "unsure", "likes": 999}, {"text": "sure", "likes": 1}], Fake())
+    assert [i["text"] for i in rep["needs_attention"]] == ["sure"]
+    assert rep["low_confidence"] == 1
