@@ -1,10 +1,20 @@
+---
+title: KhmerSense
+emoji: 💬
+colorFrom: gray
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Sentiment analysis for Khmer and English comments
+---
+
 # KhmerSense — comment sentiment for Khmer & English
 
 Paste a **YouTube link**, a list of comments, or a **CSV/Excel file**. KhmerSense reads every
 comment — Khmer, English or mixed — and shows the overall mood, what people love, which
 negative comments to answer first, and sentiment over time. Results download as CSV (Excel-safe Khmer).
 
-![KhmerSense](docs/screenshot.png)
 
 ## Features
 - **YouTube link → comments automatically** via the official YouTube Data API v3 (any public video).
@@ -45,3 +55,7 @@ The first analysis downloads/loads the model (~1 GB, once).
 ```bash
 cd backend && pytest -q
 ```
+
+## Deploy (Hugging Face Spaces)
+This repo is a Docker Space. In the Space **Settings → Variables and secrets**, add the secret
+`YOUTUBE_API_KEY`. The model is downloaded at build time; the free CPU tier (16 GB RAM) is enough.
