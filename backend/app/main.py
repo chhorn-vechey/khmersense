@@ -7,6 +7,7 @@ progress messages ({"type": "progress", "stage", "done", "total"}) followed by t
 from __future__ import annotations
 
 import asyncio
+import logging
 import io
 import json
 from typing import Awaitable, Callable
@@ -74,8 +75,11 @@ async def _respond(work: Callable[[Emit], Awaitable[dict]], stream: bool):
             emit({"type": "result", **(await work(emit))})
         except HTTPException as exc:
             emit({"type": "error", "status": exc.status_code, "detail": exc.detail})
-        except Exception:  # noqa: BLE001 - never leak internals to the client
-            emit({"type": "error", "status": 500, "detail": "Something went wrong while analysing."})
+        except Exception as exc:  # noqa: BLE001 - never leak internals to the client
+            logging.getLogger("khmersense").exception("analysis failed")
+            # ZeroGPU errors (e.g. quota) are meant for users; anything else stays generic.
+            gpu = type(exc).__module__.startswith("spaces") or "GPU" in type(exc).__name__
+            emit({"type": "error", "status": 500, "detail": str(exc) if gpu else "Something went wrong while analysing."})
         finally:
             emit(None)
 

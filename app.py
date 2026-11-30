@@ -33,15 +33,28 @@ from app.main import app as khmersense  # noqa: E402
 ON_ZERO_GPU = spaces is not None and os.getenv("SPACES_ZERO_GPU", "").lower() in ("1", "true")
 
 if ON_ZERO_GPU and isinstance(sentiment.get_analyzer(), sentiment.HFAnalyzer):
+    import logging
+
     analyzer = sentiment.get_analyzer()
-    analyzer.to("cuda")  # real GPU only inside @spaces.GPU calls
-    _predict = analyzer.predict
+    analyzer.load()                 # model stays on CPU in the main process
+    cpu_predict = analyzer.predict
 
     @spaces.GPU(duration=60)
     def gpu_predict(texts):
-        return _predict(texts)
+        analyzer.to("cuda")         # runs in ZeroGPU's GPU worker
+        return cpu_predict(texts)
 
-    analyzer.predict = gpu_predict
+    def predict(texts):
+        """GPU when the visitor has ZeroGPU quota left; otherwise the same model on CPU."""
+        try:
+            return gpu_predict(texts)
+        except Exception as exc:  # noqa: BLE001
+            if type(exc).__module__.startswith("spaces") or "ZeroGPU" in str(exc) or "GPU" in type(exc).__name__:
+                logging.getLogger("khmersense").warning("ZeroGPU unavailable (%s) - using CPU", str(exc)[:120])
+                return cpu_predict(texts)
+            raise
+
+    analyzer.predict = predict
 
 
 def khmersense_routes():
