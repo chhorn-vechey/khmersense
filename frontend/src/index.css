@@ -3,46 +3,41 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: "Inter", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-khmer: "Kantumruy Pro", "Inter", sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-khmer: "Noto Sans Khmer", "IBM Plex Sans", sans-serif;
 }
 
-/* Design tokens. Sentiment colours are a validated diverging set:
-   blue (positive) <-> gray (neutral) <-> red (negative), always shown with an icon + label. */
+/* Sentiment colours: validated diverging set — blue (positive) / gray (neutral) / red (negative).
+   Always paired with a text label, never colour alone. */
 :root {
   color-scheme: light;
-  --bg: #f6f6f4;
-  --surface: #ffffff;
-  --surface-2: #f1f1ee;
-  --line: #e4e4e0;
-  --line-strong: #cfcfca;
-  --ink: #17171c;
-  --ink-2: #45454d;
-  --muted: #74747c;
+  --bg: #fbfbfa;
+  --field: #ffffff;
+  --sunk: #f3f3f1;
+  --line: #e6e6e3;
+  --line-strong: #cdcdc9;
+  --ink: #161616;
+  --ink-2: #424242;
+  --muted: #767676;
   --pos: #257de0;
   --neu: #a1a1a1;
   --neg: #ec4647;
-  --pos-soft: #e8f1fc;
-  --neu-soft: #f0f0ef;
-  --neg-soft: #fdeceb;
   --focus: #257de0;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101013;
-  --surface: #191919;
-  --surface-2: #222226;
-  --line: #2c2c31;
-  --line-strong: #3b3b42;
-  --ink: #efefef;
-  --ink-2: #c4c4c9;
-  --muted: #9c9c9c;
+  --bg: #141414;
+  --field: #1b1b1b;
+  --sunk: #1f1f1f;
+  --line: #2a2a2a;
+  --line-strong: #3d3d3d;
+  --ink: #ececec;
+  --ink-2: #c2c2c2;
+  --muted: #8f8f8f;
   --pos: #338ced;
   --neu: #6e6e6e;
   --neg: #eb6263;
-  --pos-soft: #16263a;
-  --neu-soft: #26262a;
-  --neg-soft: #3a1c1d;
   --focus: #338ced;
 }
 
@@ -52,20 +47,41 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
-[lang="km"] { font-family: var(--font-khmer); line-height: 1.75; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-::selection { background: color-mix(in oklab, var(--pos) 25%, transparent); }
+[lang="km"] { font-family: var(--font-khmer); line-height: 1.8; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--pos) 22%, transparent); }
 
-@keyframes shimmer { 100% { transform: translateX(100%); } }
-.skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 10px; }
-.skeleton::after {
-  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 70%, transparent), transparent);
-  animation: shimmer 1.4s infinite;
+.field {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--field);
+  border-radius: 4px;
+  outline: none;
+  transition: border-color .15s;
 }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .rise, .skeleton::after { animation: none; } }
+.field:focus { border-color: var(--ink); }
+.field::placeholder { color: var(--muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  height: 2.75rem; padding: 0 1.25rem; border-radius: 4px;
+  background: var(--ink); color: var(--bg); font-weight: 500; white-space: nowrap;
+  transition: opacity .15s;
+}
+.btn:hover { opacity: .88; }
+.btn:disabled { opacity: .3; cursor: not-allowed; }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: .5rem; height: 2.25rem; padding: 0 .75rem;
+  border: 1px solid var(--line-strong); border-radius: 4px; font-size: 14px; color: var(--ink);
+}
+.btn-ghost:hover { background: var(--sunk); }
+
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+@keyframes progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.progress { position: relative; height: 2px; overflow: hidden; background: var(--line); }
+.progress::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--ink); animation: progress 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .progress::after { animation: none; width: 100%; opacity: .4; } }

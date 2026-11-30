@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Moon, ShieldCheck, Sun, TriangleAlert } from "lucide-react";
 import { api } from "./api";
 import { InputPanel, type Submit } from "./components/InputPanel";
 import { Results } from "./components/Results";
-import { ORDER, SENTIMENT } from "./components/sentiment";
 import type { Health, Result } from "./types";
 
 type Theme = "light" | "dark";
@@ -34,8 +32,8 @@ export default function App() {
   const run = async (s: Submit) => {
     setBusy(true); setError(null);
     const firstRun = health && !health.model_loaded;
-    setStage(s.kind === "youtube" ? "Fetching comments from YouTube…" : "Reading comments…");
-    const t = setTimeout(() => setStage(firstRun ? "Loading the AI model (first time only, ~20 s)…" : "Analysing sentiment…"), 1200);
+    setStage(s.kind === "youtube" ? "Fetching comments from YouTube" : "Reading comments");
+    const t = setTimeout(() => setStage(firstRun ? "Loading the model (first run only)" : "Classifying comments"), 1200);
     try {
       const r = s.kind === "youtube" ? await api.analyzeYouTube(s.url, s.limit, s.order)
         : s.kind === "paste" ? await api.analyzeTexts(s.texts)
@@ -51,72 +49,74 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
-        <a href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <img src="/favicon.svg" alt="" className="size-8" />
-          <span className="text-lg">KhmerSense</span>
-        </a>
-        <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-1 text-xs text-[var(--muted)] sm:inline-flex">
-            <span aria-hidden className={`size-1.5 rounded-full ${health ? "bg-[var(--pos)]" : "bg-[var(--neg)]"}`} />
-            {health ? (health.model_loaded ? "AI model ready" : "AI model loads on first run") : "Server offline"}
-          </span>
-          <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            className="grid size-9 place-items-center rounded-xl border border-[var(--line)] hover:bg-[var(--surface)]">
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </button>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-[var(--line)]">
+        <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-5">
+          <a href="/" className="text-[15px] font-semibold tracking-tight">KhmerSense</a>
+          <nav className="flex items-center gap-5 text-[13px] text-[var(--muted)]">
+            <a href="#method" className="hover:text-[var(--ink)]">Method</a>
+            <span className="hidden items-center gap-2 sm:flex">
+              <span aria-hidden className={`size-1.5 rounded-full ${health ? "bg-[var(--ink-2)]" : "bg-[var(--neg)]"}`} />
+              {health ? "Server online" : "Server offline"}
+            </span>
+            <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="hover:text-[var(--ink)]">
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <section className="mx-auto max-w-3xl pb-10 pt-8 text-center sm:pt-14">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink-2)]">
-            {ORDER.map((l) => <span key={l} aria-hidden className="size-2 rounded-full" style={{ background: SENTIMENT[l].color }} />)}
-            Comment sentiment for Khmer & English
-          </p>
-          <h1 className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">
-            Know how your audience <span className="text-[var(--pos)]">feels</span>
-          </h1>
-          <p lang="km" className="mt-3 text-lg text-[var(--ink-2)]">ដឹងពីអារម្មណ៍របស់អ្នកទស្សនា ក្នុងរយៈពេលប៉ុន្មានវិនាទី</p>
-          <p className="mx-auto mt-3 max-w-xl text-pretty text-[var(--muted)]">
-            Paste a YouTube link, a list of comments or a spreadsheet. KhmerSense reads every comment — in Khmer, English or both — and shows what people love and what needs a reply.
-          </p>
+      <main className="mx-auto w-full max-w-[1080px] flex-1 px-5">
+        <section className="grid gap-10 border-b border-[var(--line)] py-12 md:grid-cols-[1fr_1.35fr] md:gap-16 md:py-16">
+          <div>
+            <h1 className="text-[28px] font-medium leading-[1.2] tracking-[-0.015em] sm:text-[32px]">
+              Sentiment analysis for Khmer and English comments.
+            </h1>
+            <p className="mt-4 max-w-sm leading-relaxed text-[var(--ink-2)]">
+              Classify audience comments as positive, neutral or negative, see which complaints get the most likes, and export the results.
+            </p>
+            <p lang="km" className="mt-3 text-[14px] text-[var(--muted)]">វិភាគមតិយោបល់ជាភាសាខ្មែរ និងអង់គ្លេស</p>
+          </div>
+          <div>
+            <InputPanel health={health} busy={busy} onSubmit={run} />
+          </div>
         </section>
 
-        <div className="mx-auto max-w-4xl">
-          <InputPanel health={health} busy={busy} onSubmit={run} />
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-[var(--muted)]">
-            <ShieldCheck aria-hidden className="size-3.5" /> Only comment text is analysed — no names or profiles are collected or stored.
-          </p>
-        </div>
-
-        <div ref={resultsRef} className="mx-auto mt-10 max-w-6xl scroll-mt-6" aria-live="polite">
-          {error && (
-            <div role="alert" className="rise mx-auto flex max-w-4xl gap-3 rounded-2xl border border-[color-mix(in_oklab,var(--neg)_40%,transparent)] bg-[var(--neg-soft)] p-4 text-sm">
-              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" style={{ color: "var(--neg)" }} />
-              <span>{error}</span>
+        <div ref={resultsRef} className="scroll-mt-4" aria-live="polite">
+          {busy && (
+            <div className="py-16">
+              <div className="progress" />
+              <p className="mt-3 font-mono text-[12px] text-[var(--muted)]">{stage}…</p>
             </div>
           )}
-          {busy && <Loading stage={stage} />}
+          {error && !busy && (
+            <p role="alert" className="my-10 border-l-2 border-[var(--neg)] pl-3 text-[14px] text-[var(--ink)]">{error}</p>
+          )}
           {!busy && result && <Results result={result} onReset={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
         </div>
+
+        <section id="method" className="grid gap-8 border-t border-[var(--line)] py-12 text-[14px] leading-relaxed text-[var(--ink-2)] md:grid-cols-3">
+          <div>
+            <p className="eyebrow">Model</p>
+            <p className="mt-2">XLM-RoBERTa, a multilingual transformer, classifies each comment into three classes. Runs on PyTorch via Hugging Face.</p>
+          </div>
+          <div>
+            <p className="eyebrow">Sources</p>
+            <p className="mt-2">Public YouTube comments through the official YouTube Data API, pasted text, or CSV/Excel exports.</p>
+          </div>
+          <div>
+            <p className="eyebrow">Privacy</p>
+            <p className="mt-2">Only comment text, like counts and dates are processed. No names or profiles are collected, and nothing is stored.</p>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-[var(--line)] py-8 text-center text-sm text-[var(--muted)]">
-        KhmerSense · Multilingual XLM-RoBERTa sentiment model · Built by Chhorn Vechey
+      <footer className="border-t border-[var(--line)]">
+        <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-5 py-5 text-[13px] text-[var(--muted)]">
+          <span>KhmerSense</span>
+          <span>Built by Chhorn Vechey</span>
+        </div>
       </footer>
-    </div>
-  );
-}
-
-function Loading({ stage }: { stage: string }) {
-  return (
-    <div className="space-y-5" aria-busy="true">
-      <p className="text-center text-sm font-medium text-[var(--ink-2)]">{stage}</p>
-      <div className="skeleton h-24 rounded-3xl" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-32 rounded-3xl" />)}</div>
-      <div className="skeleton h-56 rounded-3xl" />
     </div>
   );
 }

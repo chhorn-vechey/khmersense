@@ -6,8 +6,8 @@ for (const theme of ["light", "dark"]) {
   await p.goto("http://127.0.0.1:8000/");
   await p.waitForTimeout(800);
   await p.screenshot({ path: `${out}-home-${theme}.png` });
-  await p.getByRole("tab", { name: /Paste comments/ }).click();
-  await p.getByRole("button", { name: /Try sample/ }).click();
+  await p.getByRole("tab", { name: /Paste text/ }).click();
+  await p.getByRole("button", { name: /Use sample/ }).click();
   await p.getByRole("button", { name: /^Analyse/ }).click();
   await p.getByText("All comments").waitFor({ timeout: 120000 });
   await p.waitForTimeout(900);
