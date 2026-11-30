@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Inter", "Kantumruy Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-khmer: "Kantumruy Pro", "Inter", sans-serif;
+}
+
+/* Design tokens. Sentiment colours are a validated diverging set:
+   blue (positive) <-> gray (neutral) <-> red (negative), always shown with an icon + label. */
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f1f1ee;
+  --line: #e4e4e0;
+  --line-strong: #cfcfca;
+  --ink: #17171c;
+  --ink-2: #45454d;
+  --muted: #74747c;
+  --pos: #257de0;
+  --neu: #a1a1a1;
+  --neg: #ec4647;
+  --pos-soft: #e8f1fc;
+  --neu-soft: #f0f0ef;
+  --neg-soft: #fdeceb;
+  --focus: #257de0;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101013;
+  --surface: #191919;
+  --surface-2: #222226;
+  --line: #2c2c31;
+  --line-strong: #3b3b42;
+  --ink: #efefef;
+  --ink-2: #c4c4c9;
+  --muted: #9c9c9c;
+  --pos: #338ced;
+  --neu: #6e6e6e;
+  --neg: #eb6263;
+  --pos-soft: #16263a;
+  --neu-soft: #26262a;
+  --neg-soft: #3a1c1d;
+  --focus: #338ced;
+}
+
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[lang="km"] { font-family: var(--font-khmer); line-height: 1.75; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+::selection { background: color-mix(in oklab, var(--pos) 25%, transparent); }
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 10px; }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 70%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .rise, .skeleton::after { animation: none; } }
