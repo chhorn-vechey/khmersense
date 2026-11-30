@@ -81,7 +81,8 @@ async def fetch_video(video_id: str, api_key: str, client: httpx.AsyncClient) ->
     }
 
 
-async def fetch_comments(video_id: str, api_key: str, limit: int, client: httpx.AsyncClient, order: str = "relevance") -> list[dict]:
+async def fetch_comments(video_id: str, api_key: str, limit: int, client: httpx.AsyncClient, order: str = "relevance",
+                         on_page=None) -> list[dict]:
     """Top-level comments, newest pages first, up to `limit`. Costs 1 quota unit per 100 comments."""
     comments: list[dict] = []
     token = None
@@ -98,6 +99,8 @@ async def fetch_comments(video_id: str, api_key: str, limit: int, client: httpx.
             s = item["snippet"]["topLevelComment"]["snippet"]
             comments.append({"text": s.get("textOriginal") or s.get("textDisplay", ""),
                              "likes": int(s.get("likeCount", 0)), "published_at": s.get("publishedAt")})
+        if on_page:
+            on_page(min(len(comments), limit))
         token = data.get("nextPageToken")
         if not token:
             break

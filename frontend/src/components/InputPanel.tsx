@@ -12,7 +12,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "youtube", label: "YouTube link" },
   { id: "paste", label: "Paste text" },
   { id: "file", label: "CSV / Excel" },
-  { id: "facebook", label: "Facebook Page" },
 ];
 
 export function InputPanel({ health, busy, onSubmit }: { health: Health | null; busy: boolean; onSubmit: (s: Submit) => void }) {

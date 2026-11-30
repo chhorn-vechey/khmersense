@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "backend"))
 os.environ.setdefault("SENTIMENT_BACKEND", "hf")
+if os.getenv("SPACES_ZERO_GPU", "").lower() in ("1", "true"):
+    os.environ.setdefault("PROGRESS_CHUNK", "1000")  # each chunk borrows the GPU once
 
 try:  # must be imported before torch on ZeroGPU
     import spaces

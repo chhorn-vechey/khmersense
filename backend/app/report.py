@@ -6,13 +6,19 @@ from collections import Counter, defaultdict
 from .sentiment import LABELS, clean, detect_language
 
 
-def analyse(comments: list[dict], analyzer, max_chars: int = 2000) -> dict:
+def analyse(comments: list[dict], analyzer, max_chars: int = 2000, on_progress=None, chunk: int = 100) -> dict:
+    """Classify comments in chunks so callers can report progress (done, total)."""
     rows = []
     for c in comments:
         text = clean(c.get("text", ""), max_chars)
         if text:
             rows.append({**c, "text": text})
-    preds = analyzer.predict([r["text"] for r in rows]) if rows else []
+    texts = [r["text"] for r in rows]
+    preds = []
+    for i in range(0, len(texts), max(1, chunk)):
+        preds.extend(analyzer.predict(texts[i : i + chunk]))
+        if on_progress:
+            on_progress(len(preds), len(texts))
 
     items = []
     for i, (r, p) in enumerate(zip(rows, preds)):

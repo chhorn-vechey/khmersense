@@ -18,15 +18,49 @@ const json = (data: unknown): RequestInit => ({
   body: JSON.stringify(data),
 });
 
+export interface Progress { stage: "fetching" | "analysing"; done: number; total: number }
+
+/** POST with ?stream=true: reads newline-delimited JSON progress messages, resolves with the result. */
+async function streamed(path: string, init: RequestInit, onProgress: (p: Progress) => void): Promise<Result> {
+  let res: Response;
+  try {
+    res = await fetch(`${path}?stream=true`, init);
+  } catch {
+    throw new Error("Can't reach the KhmerSense server. Is the backend running?");
+  }
+  if (!res.ok || !res.body) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(typeof body.detail === "string" ? body.detail : `Something went wrong (${res.status}).`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buffer += decoder.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (!line) continue;
+      const msg = JSON.parse(line);
+      if (msg.type === "progress") onProgress(msg as Progress);
+      else if (msg.type === "error") throw new Error(msg.detail || "Something went wrong.");
+      else if (msg.type === "result") return { source: msg.source, report: msg.report };
+    }
+    if (done) throw new Error("The connection closed before the analysis finished. Please try again.");
+  }
+}
+
 export const api = {
   health: () => request<Health>("/api/health"),
-  analyzeTexts: (texts: string[]) => request<Result>("/api/analyze", json({ texts })),
-  analyzeYouTube: (url: string, limit: number, order: "relevance" | "time") =>
-    request<Result>("/api/youtube", json({ url, limit, order })),
-  analyzeFile: (file: File) => {
+  analyzeTexts: (texts: string[], onProgress: (p: Progress) => void) => streamed("/api/analyze", json({ texts }), onProgress),
+  analyzeYouTube: (url: string, limit: number, order: "relevance" | "time", onProgress: (p: Progress) => void) =>
+    streamed("/api/youtube", json({ url, limit, order }), onProgress),
+  analyzeFile: (file: File, onProgress: (p: Progress) => void) => {
     const fd = new FormData();
     fd.append("file", file);
-    return request<Result>("/api/upload", { method: "POST", body: fd });
+    return streamed("/api/upload", { method: "POST", body: fd }, onProgress);
   },
 };
 

@@ -120,3 +120,19 @@ def test_youtube_endpoint_end_to_end(monkeypatch):
 def test_youtube_bad_link():
     r = client.post("/api/youtube", json={"url": "https://facebook.com/post/1"})
     assert r.status_code == 400
+
+
+def test_stream_reports_progress_then_result():
+    texts = [f"great video {i}" for i in range(250)]
+    with client.stream("POST", "/api/analyze?stream=true", json={"texts": texts}) as r:
+        assert r.headers["content-type"].startswith("application/x-ndjson")
+        msgs = [__import__("json").loads(line) for line in r.iter_lines() if line]
+    progress = [m for m in msgs if m["type"] == "progress"]
+    assert progress[0]["done"] == 0 and progress[-1]["done"] == 250
+    assert msgs[-1]["type"] == "result" and msgs[-1]["report"]["total"] == 250
+
+
+def test_stream_reports_errors_as_messages():
+    with client.stream("POST", "/api/youtube?stream=true", json={"url": "https://facebook.com/x"}) as r:
+        msgs = [__import__("json").loads(line) for line in r.iter_lines() if line]
+    assert msgs[-1] == {"type": "error", "status": 400, "detail": "That doesn't look like a YouTube link."}

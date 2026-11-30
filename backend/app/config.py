@@ -18,4 +18,6 @@ MODEL_NAME = os.getenv("MODEL_NAME", "cardiffnlp/twitter-xlm-roberta-base-sentim
 
 MAX_COMMENTS = int(os.getenv("MAX_COMMENTS", "5000"))
 MAX_TEXT_CHARS = 2000
+# Comments classified per step; each step reports progress. Larger on GPU (fewer GPU calls).
+PROGRESS_CHUNK = int(os.getenv("PROGRESS_CHUNK", "100"))
 FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
