@@ -74,14 +74,24 @@ class HFAnalyzer:
             self._labels = names if set(names) == set(LABELS) else list(LABELS)
             self._model = model
 
+    def load(self) -> None:
+        self._load()
+
+    def to(self, device: str) -> "HFAnalyzer":
+        """Move the model to a device (e.g. 'cuda' on a GPU Space)."""
+        self._load()
+        self._model.to(device)
+        return self
+
     def predict(self, texts: list[str]) -> list[Prediction]:
         import torch
 
         self._load()
+        device = next(self._model.parameters()).device
         out: list[Prediction] = []
         for i in range(0, len(texts), self.batch_size):
             batch = texts[i : i + self.batch_size]
-            enc = self._tokenizer(batch, padding=True, truncation=True, max_length=128, return_tensors="pt")
+            enc = self._tokenizer(batch, padding=True, truncation=True, max_length=128, return_tensors="pt").to(device)
             with torch.no_grad():
                 probs = torch.softmax(self._model(**enc).logits, dim=-1).tolist()
             for row in probs:
