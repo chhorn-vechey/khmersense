@@ -3,8 +3,8 @@ title: KhmerSense
 emoji: 💬
 colorFrom: gray
 colorTo: blue
-sdk: docker
-app_port: 7860
+sdk: gradio
+app_file: app.py
 pinned: false
 short_description: Sentiment analysis for Khmer and English comments
 ---
@@ -56,6 +56,8 @@ The first analysis downloads/loads the model (~1 GB, once).
 cd backend && pytest -q
 ```
 
-## Deploy (Hugging Face Spaces)
-This repo is a Docker Space. In the Space **Settings → Variables and secrets**, add the secret
-`YOUTUBE_API_KEY`. The model is downloaded at build time; the free CPU tier (16 GB RAM) is enough.
+## Deploy (Hugging Face Spaces, free CPU tier)
+The Space runs `app.py`, which serves the FastAPI app and the prebuilt UI (`frontend/dist`) on port 7860.
+Rebuild the UI with `npm run build` before pushing. In **Settings → Variables and secrets**, add the
+secret `YOUTUBE_API_KEY`. The model (~1 GB) downloads on first start. A `Dockerfile` is also included
+for any Docker host.
