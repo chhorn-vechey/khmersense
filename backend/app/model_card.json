@@ -2,8 +2,13 @@
   "name": "vechey/khmersense-xlmr-sentiment",
   "base_model": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
   "method": "LoRA fine-tuning of XLM-RoBERTa (r=16, query/value + classifier head)",
-  "train_size": 2400,
+  "train_size": 2708,
   "before": {
+    "slang_test": {
+      "accuracy": 0.7105,
+      "macro_f1": 0.6747,
+      "n": 38
+    },
     "gold_all": {
       "accuracy": 0.8137,
       "macro_f1": 0.8165,
@@ -41,14 +46,19 @@
     }
   },
   "after": {
+    "slang_test": {
+      "accuracy": 0.9474,
+      "macro_f1": 0.9583,
+      "n": 38
+    },
     "gold_all": {
-      "accuracy": 0.9118,
-      "macro_f1": 0.9159,
+      "accuracy": 0.9216,
+      "macro_f1": 0.9247,
       "n": 102
     },
     "gold_km": {
-      "accuracy": 0.9508,
-      "macro_f1": 0.9527,
+      "accuracy": 0.9344,
+      "macro_f1": 0.9377,
       "n": 61
     },
     "gold_mixed": {
@@ -57,41 +67,42 @@
       "n": 15
     },
     "gold_en": {
-      "accuracy": 0.7692,
-      "macro_f1": 0.7648,
+      "accuracy": 0.8462,
+      "macro_f1": 0.8262,
       "n": 26
     },
     "gold_tricky": {
-      "accuracy": 0.5385,
-      "macro_f1": 0.35,
+      "accuracy": 0.6923,
+      "macro_f1": 0.4091,
       "n": 13
     },
     "val_km": {
-      "accuracy": 0.5957,
-      "macro_f1": 0.5989,
+      "accuracy": 0.6111,
+      "macro_f1": 0.6099,
       "n": 324
     },
     "val_en": {
-      "accuracy": 0.7222,
-      "macro_f1": 0.7244,
+      "accuracy": 0.713,
+      "macro_f1": 0.7092,
       "n": 324
     }
   },
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.7453,
-      "val_macro_f1": 0.6643
+      "train_loss": 0.713,
+      "val_macro_f1": 0.6525
     },
     {
       "epoch": 2,
-      "train_loss": 0.6569,
-      "val_macro_f1": 0.6617
+      "train_loss": 0.6349,
+      "val_macro_f1": 0.6336
     },
     {
       "epoch": 3,
-      "train_loss": 0.616,
-      "val_macro_f1": 0.6518
+      "train_loss": 0.5757,
+      "val_macro_f1": 0.6597
     }
-  ]
+  ],
+  "version": "v3"
 }

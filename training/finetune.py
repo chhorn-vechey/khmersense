@@ -73,8 +73,13 @@ def score(y_true, y_pred) -> dict:
             "macro_f1": round(float(f1_score(y_true, y_pred, average="macro")), 4), "n": int(len(y_true))}
 
 
-def evaluate(model, tok, gold: pd.DataFrame, val: pd.DataFrame) -> dict:
+SLANG_OVERSAMPLE = 2  # balanced slang + casual set, repeated twice
+
+
+def evaluate(model, tok, gold: pd.DataFrame, val: pd.DataFrame, slang: pd.DataFrame | None = None) -> dict:
     res = {}
+    if slang is not None:
+        res["slang_test"] = score(slang["label"].map(L2I).to_numpy(), predict(model, tok, slang["text"].tolist()))
     y = gold["label"].map(L2I).to_numpy()
     p = predict(model, tok, gold["text"].tolist())
     res["gold_all"] = score(y, p)
@@ -116,13 +121,17 @@ def main():
     torch.set_num_threads(max(1, torch.get_num_threads()))
     tok = load_tokenizer()
     train, val = load_split("train"), load_split("val")
+    slang_train = pd.read_csv(DATA / "slang_train.csv")
+    train = pd.concat([train] + [slang_train] * SLANG_OVERSAMPLE, ignore_index=True)
     gold = pd.read_csv(DATA / "gold_test.csv")
+    slang = pd.read_csv(DATA / "slang_test.csv")
+    assert not set(slang["text"]) & set(slang_train["text"]) and not set(gold["text"]) & set(slang_train["text"]), "test leak"
     print(f"train {len(train)} | val {len(val)} | gold test {len(gold)}", flush=True)
 
     # ---- baseline: the pretrained model before any fine-tuning ----
     base = AutoModelForSequenceClassification.from_pretrained(BASE)
     t0 = time.time()
-    before = evaluate(base, tok, gold, val)
+    before = evaluate(base, tok, gold, val, slang)
     print("BEFORE", {k: v for k, v in before.items() if not k.startswith("_")}, f"{time.time() - t0:.0f}s", flush=True)
 
     # ---- LoRA: freeze the base model, train small adapter matrices + the classifier head ----
@@ -167,7 +176,7 @@ def main():
     model.load_state_dict(best_state, strict=False)
     model.save_pretrained(HERE / "adapter")
     merged = model.merge_and_unload()
-    after = evaluate(merged, tok, gold, val)
+    after = evaluate(merged, tok, gold, val, slang)
     print("AFTER", {k: v for k, v in after.items() if not k.startswith("_")}, flush=True)
 
     merged.config.id2label = dict(enumerate(LABELS))
@@ -190,6 +199,7 @@ def main():
 
     rows = [("Gold test - all", "gold_all"), ("Gold - Khmer", "gold_km"), ("Gold - mixed Khmer/English", "gold_mixed"),
             ("Gold - English", "gold_en"), ("Gold - slang, jokes, sarcasm", "gold_tricky"),
+            ("Slang test (YouTube hype words)", "slang_test"),
             ("Validation - Khmer (translated)", "val_km"), ("Validation - English (human)", "val_en")]
     md = ["# KhmerSense fine-tuning results", "",
           f"Base: `{BASE}` · LoRA (r=16) · {EPOCHS} epochs · {len(train)} training examples", "",

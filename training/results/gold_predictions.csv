@@ -14,7 +14,7 @@ text,label,lang,kind,before,after
 ល្អមែនទែន ចាំមើលភាគបន្ទាប់,positive,km,plain,positive,positive
 ខ្ញុំសប្បាយចិត្តណាស់ដែលបានឃើញវីដេអូនេះ,positive,km,plain,positive,positive
 ឡូយណាស់បង,positive,km,slang,positive,positive
-ច្រៀងពិរោះជាងច្បាប់ដើមទៅទៀត,positive,km,plain,positive,positive
+ច្រៀងពិរោះជាងច្បាប់ដើមទៅទៀត,positive,km,plain,positive,negative
 ទីកន្លែងនេះស្អាតណាស់ ចង់ទៅលេងម្តង,positive,km,plain,positive,positive
 ការងារល្អ បន្តទៀត,positive,km,plain,neutral,positive
 អស្ចារ្យណាស់,positive,km,plain,positive,positive
@@ -95,8 +95,8 @@ The music is way too loud I can't hear you,negative,en,plain,negative,negative
 Shipping to Cambodia?,neutral,en,plain,neutral,neutral
 Sick beat 🔥,positive,en,slang,negative,negative
 This slaps,positive,en,slang,positive,positive
-The ending killed me 😂,positive,en,slang,negative,negative
-I hate how good this is,positive,en,sarcasm,negative,negative
+The ending killed me 😂,positive,en,slang,negative,positive
+I hate how good this is,positive,en,sarcasm,negative,positive
 Great another update that breaks everything,negative,en,sarcasm,positive,positive
 Oh wow only 3 hours late. Amazing service.,negative,en,sarcasm,positive,positive
 Never gonna give you up never gonna let you down 🎵,positive,en,joke,neutral,positive
