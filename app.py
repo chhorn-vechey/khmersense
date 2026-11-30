@@ -23,7 +23,9 @@ import uvicorn  # noqa: E402
 from app import sentiment  # noqa: E402
 from app.main import app  # noqa: E402
 
-if spaces is not None and sentiment.get_analyzer().__class__.__name__ == "HFAnalyzer":
+ON_ZERO_GPU = spaces is not None and os.getenv("SPACES_ZERO_GPU", "").lower() in ("1", "true")
+
+if ON_ZERO_GPU and sentiment.get_analyzer().__class__.__name__ == "HFAnalyzer":
     analyzer = sentiment.get_analyzer()
     analyzer.to("cuda")  # ZeroGPU: real GPU only inside @spaces.GPU calls
     _predict_on_gpu_device = analyzer.predict
