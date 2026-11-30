@@ -3,13 +3,13 @@ import type { Label } from "../types";
 import { Dot, SENTIMENT } from "./sentiment";
 
 const EXAMPLES: { text: string; km: boolean; label: Label; confidence: number; note: string }[] = [
-  { text: "វីដេអូនេះល្អណាស់ អរគុណបង", km: true, label: "positive", confidence: 0.82, note: "Khmer" },
-  { text: "sound មិនច្បាស់ទេ bad", km: true, label: "negative", confidence: 0.78, note: "Mixed" },
-  { text: "ពេលណាចេញភាគបន្ទាប់?", km: true, label: "neutral", confidence: 0.69, note: "Khmer question" },
-  { text: "The thumbnail has nothing to do with the video", km: false, label: "negative", confidence: 0.91, note: "English" },
+  { text: "វីដេអូនេះល្អណាស់ អរគុណបង", km: true, label: "positive", confidence: 0.99, note: "Khmer" },
+  { text: "sound មិនច្បាស់ទេ bad", km: true, label: "negative", confidence: 0.88, note: "Mixed Khmer / English" },
+  { text: "ពេលណាចេញភាគបន្ទាប់?", km: true, label: "neutral", confidence: 0.95, note: "Khmer question" },
+  { text: "The audio is out of sync for the whole video", km: false, label: "negative", confidence: 0.8, note: "English" },
 ];
 
-/** Static preview of what an analysis returns, shown before the first run. */
+/** Real outputs of the fine-tuned model, shown before the first run. */
 export function Examples() {
   return (
     <section aria-label="Example output" className="py-12">

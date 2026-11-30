@@ -108,7 +108,7 @@ export default function App() {
         <section id="method" className="grid gap-8 border-t border-[var(--line)] py-12 text-[14px] leading-relaxed text-[var(--ink-2)] md:grid-cols-3">
           <div>
             <p className="eyebrow">Model</p>
-            <p className="mt-2">XLM-RoBERTa, a multilingual transformer, classifies each comment into three classes. Runs on PyTorch via Hugging Face.</p>
+            <p className="mt-2">XLM-RoBERTa, a multilingual transformer, fine-tuned for Khmer with LoRA in PyTorch. <a className="underline underline-offset-2" href="https://huggingface.co/vechey/khmersense-xlmr-sentiment" target="_blank" rel="noreferrer">Model card</a></p>
           </div>
           <div>
             <p className="eyebrow">Sources</p>

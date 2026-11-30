@@ -13,8 +13,8 @@ YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
 # "hf" = real Hugging Face model; "keyword" = tiny rule-based model for tests / offline demo.
 SENTIMENT_BACKEND = os.getenv("SENTIMENT_BACKEND", "hf").strip().lower()
 # Multilingual XLM-RoBERTa sentiment model (negative / neutral / positive).
-# Replace with your own fine-tuned Khmer model later (see /training).
-MODEL_NAME = os.getenv("MODEL_NAME", "cardiffnlp/twitter-xlm-roberta-base-sentiment").strip()
+# Fine-tuned for Khmer with LoRA (see training/); base: cardiffnlp/twitter-xlm-roberta-base-sentiment.
+MODEL_NAME = os.getenv("MODEL_NAME", "vechey/khmersense-xlmr-sentiment").strip()
 
 MAX_COMMENTS = int(os.getenv("MAX_COMMENTS", "5000"))
 MAX_TEXT_CHARS = 2000

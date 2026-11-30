@@ -1,0 +1,97 @@
+{
+  "name": "vechey/khmersense-xlmr-sentiment",
+  "base_model": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+  "method": "LoRA fine-tuning of XLM-RoBERTa (r=16, query/value + classifier head)",
+  "train_size": 2400,
+  "before": {
+    "gold_all": {
+      "accuracy": 0.8137,
+      "macro_f1": 0.8165,
+      "n": 102
+    },
+    "gold_km": {
+      "accuracy": 0.8361,
+      "macro_f1": 0.8368,
+      "n": 61
+    },
+    "gold_mixed": {
+      "accuracy": 0.9333,
+      "macro_f1": 0.9394,
+      "n": 15
+    },
+    "gold_en": {
+      "accuracy": 0.6923,
+      "macro_f1": 0.6954,
+      "n": 26
+    },
+    "gold_tricky": {
+      "accuracy": 0.3846,
+      "macro_f1": 0.1852,
+      "n": 13
+    },
+    "val_km": {
+      "accuracy": 0.4506,
+      "macro_f1": 0.396,
+      "n": 324
+    },
+    "val_en": {
+      "accuracy": 0.713,
+      "macro_f1": 0.7108,
+      "n": 324
+    }
+  },
+  "after": {
+    "gold_all": {
+      "accuracy": 0.9118,
+      "macro_f1": 0.9159,
+      "n": 102
+    },
+    "gold_km": {
+      "accuracy": 0.9508,
+      "macro_f1": 0.9527,
+      "n": 61
+    },
+    "gold_mixed": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "n": 15
+    },
+    "gold_en": {
+      "accuracy": 0.7692,
+      "macro_f1": 0.7648,
+      "n": 26
+    },
+    "gold_tricky": {
+      "accuracy": 0.5385,
+      "macro_f1": 0.35,
+      "n": 13
+    },
+    "val_km": {
+      "accuracy": 0.5957,
+      "macro_f1": 0.5989,
+      "n": 324
+    },
+    "val_en": {
+      "accuracy": 0.7222,
+      "macro_f1": 0.7244,
+      "n": 324
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7453,
+      "val_macro_f1": 0.6643
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6569,
+      "val_macro_f1": 0.6617
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.616,
+      "val_macro_f1": 0.6518
+    }
+  ]
+}
