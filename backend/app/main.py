@@ -24,7 +24,7 @@ class TextsIn(BaseModel):
 
 class YouTubeIn(BaseModel):
     url: str
-    limit: int = Field(300, ge=10, le=2000)
+    limit: int = Field(500, ge=10, le=10000)
     order: str = Field("relevance", pattern="^(relevance|time)$")
 
 

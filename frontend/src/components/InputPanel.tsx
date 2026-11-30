@@ -18,7 +18,7 @@ const TABS: { id: Tab; label: string }[] = [
 export function InputPanel({ health, busy, onSubmit }: { health: Health | null; busy: boolean; onSubmit: (s: Submit) => void }) {
   const [tab, setTab] = useState<Tab>("youtube");
   const [url, setUrl] = useState("");
-  const [limit, setLimit] = useState(300);
+  const [limit, setLimit] = useState(500);
   const [order, setOrder] = useState<"relevance" | "time">("relevance");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -61,9 +61,10 @@ export function InputPanel({ health, busy, onSubmit }: { health: Health | null; 
               <label className="flex items-center gap-2">
                 Comments
                 <select value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="field h-8 w-auto px-2 text-[var(--ink)]">
-                  {[100, 300, 500].filter((n) => n <= (health?.max_comments ?? 500)).map((n) => <option key={n} value={n}>{n}</option>)}
+                  {[100, 500, 1000, 2000, 5000].filter((n) => n <= (health?.max_comments ?? 5000)).map((n) => <option key={n} value={n}>{n === (health?.max_comments ?? 5000) ? `Up to ${n.toLocaleString()}` : n.toLocaleString()}</option>)}
                 </select>
               </label>
+              <span className="self-center">≈ {Math.max(5, Math.round(limit / 100 + limit / 250))} s</span>
               <label className="flex items-center gap-2">
                 Order
                 <select value={order} onChange={(e) => setOrder(e.target.value as "relevance" | "time")} className="field h-8 w-auto px-2 text-[var(--ink)]">

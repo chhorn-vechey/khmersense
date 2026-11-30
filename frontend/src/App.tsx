@@ -51,7 +51,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-[var(--line)]">
-        <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-5">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="/" className="text-[15px] font-semibold tracking-tight">KhmerSense</a>
           <nav className="flex items-center gap-5 text-[13px] text-[var(--muted)]">
             <a href="#method" className="hover:text-[var(--ink)]">Method</a>
@@ -66,8 +66,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1080px] flex-1 px-5">
-        <section className="grid gap-10 border-b border-[var(--line)] py-12 md:grid-cols-[1fr_1.35fr] md:gap-16 md:py-16">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 sm:px-8 lg:px-12">
+        <section className="grid gap-10 border-b border-[var(--line)] py-12 md:grid-cols-[1fr_1.6fr] md:gap-16 xl:gap-24 md:py-16">
           <div>
             <h1 className="text-[28px] font-medium leading-[1.2] tracking-[-0.015em] sm:text-[32px]">
               Sentiment analysis for Khmer and English comments.
@@ -112,7 +112,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-[var(--line)]">
-        <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-5 py-5 text-[13px] text-[var(--muted)]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-2 px-5 py-5 sm:px-8 lg:px-12 text-[13px] text-[var(--muted)]">
           <span>KhmerSense</span>
           <span>Built by Chhorn Vechey</span>
         </div>

@@ -16,6 +16,6 @@ SENTIMENT_BACKEND = os.getenv("SENTIMENT_BACKEND", "hf").strip().lower()
 # Replace with your own fine-tuned Khmer model later (see /training).
 MODEL_NAME = os.getenv("MODEL_NAME", "cardiffnlp/twitter-xlm-roberta-base-sentiment").strip()
 
-MAX_COMMENTS = int(os.getenv("MAX_COMMENTS", "500"))
+MAX_COMMENTS = int(os.getenv("MAX_COMMENTS", "5000"))
 MAX_TEXT_CHARS = 2000
 FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
