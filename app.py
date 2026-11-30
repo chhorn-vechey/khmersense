@@ -34,5 +34,12 @@ if spaces is not None and sentiment.get_analyzer().__class__.__name__ == "HFAnal
 
     analyzer.predict = gpu_predict
 
+    # ZeroGPU registers its startup hook and per-request context through Gradio's mount helper.
+    import gradio as gr
+
+    with gr.Blocks(title="KhmerSense API") as _status:
+        gr.Markdown("KhmerSense is running. Open the main page at `/`.")
+    app = gr.mount_gradio_app(app, _status, path="/gradio")
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))
